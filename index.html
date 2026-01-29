@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VJ SUPREME STREAMING</title>
+    <style>
+        body { font-family: sans-serif; background: #0a0a0a; color: white; text-align: center; margin: 0; padding-bottom: 50px; }
+        .container { padding: 10px; }
+        h2 { color: #ed1c24; letter-spacing: 2px; margin: 20px 0; }
+        .video-container { position: sticky; top: 0; z-index: 100; background: #0a0a0a; padding: 10px 0; }
+        video { width: 95%; max-width: 800px; background: black; border: 2px solid #ed1c24; border-radius: 8px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; padding: 15px; }
+        .movie-card { background: #1a1a1a; border-radius: 8px; overflow: hidden; cursor: pointer; border: 1px solid #333; transition: 0.3s; }
+        .movie-card:hover { transform: scale(1.05); border-color: #ed1c24; }
+        .movie-card img { width: 100%; height: 200px; object-fit: cover; }
+        .movie-card p { padding: 8px; font-size: 14px; margin: 0; }
+        #status { color: #666; font-size: 12px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>VJ SUPREME</h2>
+    <div class="video-container">
+        <p id="playingTitle">Select a movie below</p>
+        <video id="mainPlayer" controls autoplay poster="https://via.placeholder.com/800x450?text=VJ+Supreme+Streaming"></video>
+    </div>
+    <div id="status">Connecting to Database...</div>
+    <div class="grid" id="movieGrid"></div>
+</div>
+
+<script>
+    // YOUR DIRECT CSV LINK
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR9WOJY3JVS31YgrNVS5B7qo3VefmxPIkF9yfYs-Ghf9xQBBCD_2K-k4nvZFI1exsN1cRT2ruR_kjey/pub?output=csv";
+
+    async function loadMovies() {
+        const grid = document.getElementById('movieGrid');
+        const status = document.getElementById('status');
+        try {
+            const response = await fetch(CSV_URL);
+            const data = await response.text();
+            const rows = data.split('\n').map(row => row.split(','));
+            grid.innerHTML = ""; 
+            let count = 0;
+
+            for (let i = 1; i < rows.length; i++) {
+                const title = rows[i][0]?.trim();
+                const poster = rows[i][1]?.trim();
+                const video = rows[i][2]?.trim();
+                if (title && video) {
+                    const card = document.createElement('div');
+                    card.className = 'movie-card';
+                    card.innerHTML = <img src="${poster || 'https://via.placeholder.com/150x200'}" alt="${title}"><p>${title}</p>;
+                    card.onclick = () => {
+                        document.getElementById('mainPlayer').src = video;
+                        document.getElementById('playingTitle').innerText = "Streaming: " + title;
+                        window.scrollTo({top: 0, behavior: 'smooth'});
+                    };
+                    grid.appendChild(card);
+                    count++;
+                }
+            }
+            status.innerText = count + " Movies Loaded Successfully";
+        } catch (e) {
+            status.innerText = "Error loading database. Make sure the sheet is Published to Web.";
+        }
+    }
+    loadMovies();
+</script>
+</body>
+</html>
